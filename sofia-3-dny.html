@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Sofia — 3 dny</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c1a17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sofia">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1a17;
+    --paper:#faf6ee;
+    --paper-dark:#efe8d8;
+    --gold:#b8862c;
+    --pine:#3f6b4f;
+    --brick:#a54a34;
+    --card:#ffffff;
+    --muted:#7a7264;
+    --line-w:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Fraunces', Georgia, serif; margin:0 0 .3em;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  .cobbles{
+    height:10px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 8px,var(--paper-dark) 8px 16px);
+  }
+  header.hero{
+    background:var(--ink);
+    color:var(--paper);
+    padding:28px 20px 22px;
+    text-align:center;
+  }
+  header.hero h1{font-size:1.9rem; letter-spacing:.02em;}
+  header.hero p{margin:.4em 0 0; color:#cfc7b8; font-size:.95rem;}
+  .install-btn{
+    margin-top:14px;
+    border:1px solid #cfc7b8;
+    background:transparent;
+    color:var(--paper);
+    padding:8px 16px;
+    border-radius:20px;
+    font-size:.85rem;
+    font-family:'IBM Plex Sans',sans-serif;
+    cursor:pointer;
+  }
+
+  nav#tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:10px 12px;
+    background:var(--paper-dark);
+    position:sticky;
+    top:0;
+    z-index:10;
+    justify-content:center;
+  }
+  nav#tabs button{
+    border:none;
+    background:var(--card);
+    color:var(--ink);
+    padding:8px 14px;
+    border-radius:20px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:.85rem;
+    font-weight:500;
+    cursor:pointer;
+    box-shadow:0 1px 2px rgba(0,0,0,.08);
+  }
+  nav#tabs button.active{
+    background:var(--ink);
+    color:var(--paper);
+  }
+
+  main{max-width:640px; margin:0 auto; padding:18px 16px 60px;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .day-head{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;
+    position:sticky;
+    top:var(--nav-h, 54px);
+    background:var(--paper);
+    padding:10px 0;
+    z-index:9;
+  }
+  .progress-pill{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.8rem;
+    background:var(--card);
+    border-radius:12px;
+    padding:4px 10px;
+    color:var(--muted);
+    box-shadow:0 1px 2px rgba(0,0,0,.08);
+  }
+
+  .line{position:relative; padding-left:28px; margin-top:6px;}
+  .line::before{
+    content:"";
+    position:absolute;
+    left:8px; top:6px; bottom:6px;
+    width:var(--line-w);
+    background:var(--line-color, var(--gold));
+    border-radius:2px;
+  }
+  .d1{--line-color:var(--gold);}
+  .d2{--line-color:var(--pine);}
+  .d3{--line-color:var(--brick);}
+
+  .stop{position:relative; margin-bottom:22px;}
+  .stop::before{
+    content:"";
+    position:absolute;
+    left:-24px; top:6px;
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--paper);
+    border:3px solid var(--line-color, var(--gold));
+  }
+  .stop-time{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.8rem;
+    color:var(--muted);
+    margin-bottom:2px;
+  }
+  .stop h3{font-size:1.08rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .stop p{margin:.3em 0; font-size:.92rem; line-height:1.5; color:#40392f;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.7rem;
+    background:var(--paper-dark);
+    padding:2px 8px;
+    border-radius:10px;
+    color:var(--muted);
+    font-weight:400;
+  }
+  .maplink{
+    display:inline-block;
+    margin-top:4px;
+    font-size:.82rem;
+    color:var(--brick);
+    text-decoration:none;
+    font-weight:500;
+  }
+  .maplink:hover{text-decoration:underline;}
+
+  .check-wrap, .check-wrap-card{
+    position:relative;
+    display:inline-flex;
+    width:28px; height:28px;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    vertical-align:middle;
+    margin-right:2px;
+  }
+  input.visit-check, input.visit-check-card{
+    pointer-events:none;
+    width:19px; height:19px;
+    accent-color:var(--pine);
+  }
+
+  .note-box{
+    background:var(--paper-dark);
+    border-left:4px solid var(--gold);
+    padding:10px 14px;
+    border-radius:6px;
+    font-size:.88rem;
+    margin:14px 0;
+    color:#40392f;
+  }
+
+  .fare-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:14px 0;
+  }
+  .fare-card{
+    background:var(--card);
+    border-radius:10px;
+    padding:12px 14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  .fare-card .price{font-family:'IBM Plex Mono',monospace; font-size:1.2rem; font-weight:500; color:var(--pine);}
+  .fare-card .label{font-size:.8rem; color:var(--muted);}
+
+  .steps{padding-left:20px; font-size:.92rem; line-height:1.6;}
+  .steps li{margin-bottom:6px;}
+
+  .metro-legend{display:flex; flex-direction:column; gap:8px; margin:14px 0;}
+  .metro-legend .line-item{display:flex; align-items:center; gap:10px; font-size:.88rem;}
+  .metro-legend .dot{width:14px; height:14px; border-radius:50%; flex-shrink:0;}
+
+  .food-grid{display:flex; flex-direction:column; gap:12px;}
+  .food-card{
+    background:var(--card);
+    border-radius:10px;
+    padding:12px 14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .food-card h3{font-size:1rem; margin-bottom:2px;}
+  .food-card p{margin:0; font-size:.88rem; color:#40392f; line-height:1.45;}
+
+  .phrase-grid{display:flex; flex-direction:column; gap:0;}
+  .phrase{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:4px 10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--paper-dark);
+    align-items:center;
+  }
+  .phrase .cz{font-size:.92rem;}
+  .phrase .bg{font-family:'IBM Plex Mono',monospace; font-size:.85rem; color:var(--pine);}
+  .phrase .bg small{display:block; color:var(--muted); font-size:.75rem; margin-top:2px;}
+
+  .goal-list{display:flex; flex-direction:column; gap:2px;}
+  .goal{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 0;
+    border-bottom:1px solid var(--paper-dark);
+    font-size:.94rem;
+  }
+
+  .map-embed{
+    width:100%;
+    height:320px;
+    border:0;
+    border-radius:10px;
+    margin:10px 0;
+  }
+  .map-list a{
+    display:block;
+    padding:8px 0;
+    font-size:.9rem;
+    color:var(--brick);
+    text-decoration:none;
+    border-bottom:1px solid var(--paper-dark);
+  }
+  .map-list a:hover{text-decoration:underline;}
+
+  footer{
+    text-align:center;
+    padding:20px;
+  }
+  footer button{
+    border:none;
+    background:var(--ink);
+    color:var(--paper);
+    padding:10px 20px;
+    border-radius:20px;
+    font-size:.85rem;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="cobbles"></div>
+<header class="hero">
+  <h1>Sofia · 3 dny</h1>
+  <p>Osobní cestovní průvodce — itinerář, MHD, jídlo, fráze a mapa</p>
+  <button id="installBtn" class="install-btn" hidden>📲 Instalovat appku</button>
+</header>
+
+<nav id="tabs">
+  <button data-tab="den1" class="active">Den 1</button>
+  <button data-tab="den2">Den 2</button>
+  <button data-tab="den3">Den 3</button>
+  <button data-tab="cile">Cíle</button>
+  <button data-tab="mhd">MHD</button>
+  <button data-tab="jidlo">Jídlo</button>
+  <button data-tab="fraze">Fráze</button>
+  <button data-tab="mapa">Mapa</button>
+</nav>
+
+<main>
+
+  <!-- DEN 1 -->
+  <section id="den1" class="panel active">
+    <div class="day-head">
+      <h2>Den 1 — Historické centrum</h2>
+      <div class="progress-pill" id="d1-progress">0/6 navštíveno</div>
+    </div>
+    <div class="line d1">
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d1-1"></label>
+        <div class="stop-time">09:00</div>
+        <h3>Snídaně — banitsa a kafe<span class="tag">rozjezd</span></h3>
+        <p>Zastav se v nejbližší pekárně na teplou banitsu (sýrový závin) a espresso. Dobrý start dne, levně a rychle.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/bakery+near+Sofia+city+center" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d1-2"></label>
+        <div class="stop-time">09:45</div>
+        <h3>Katedrála Alexandra Nevského<span class="tag">must-see</span></h3>
+        <p>Symbol Sofie, jedna z největších pravoslavných katedrál na Balkáně. Zvenku volný vstup, dovnitř drobný poplatek. Ráno bývá méně turistů.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Alexander+Nevsky+Cathedral+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d1-3"></label>
+        <div class="stop-time">11:00</div>
+        <h3>Kostel Sv. Sofia<span class="tag">po jméně města</span></h3>
+        <p>Nenápadná stará bazilika, podle které dostalo město jméno. Vedle pomník Neznámého vojína s věčným plamenem.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Church+of+St+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d1-4"></label>
+        <div class="stop-time">11:45</div>
+        <h3>Serdika — římské ruiny<span class="tag">volný vstup</span></h3>
+        <p>Odkryté zbytky antického římského města přímo u vestibulu metra Serdika. Krátká zastávka, ale unikátní — chodíš doslova nad historií.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Serdika+Archaeological+Complex+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d1-5"></label>
+        <div class="stop-time">13:00</div>
+        <h3>Halite (Centrální tržnice) + mešita a synagoga<span class="tag">jídlo/suvenýry</span></h3>
+        <p>Krytá tržnice se stánky s jídlem a suvenýry. Hned vedle Banya Bashi mešita a Sofijská synagoga — tři náboženství na jednom rohu.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Central+Sofia+Market+Hall" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d1-6"></label>
+        <div class="stop-time">16:00</div>
+        <h3>Bulvár Vitosha<span class="tag">procházka/nákupy</span></h3>
+        <p>Hlavní pěší třída s obchody a kavárnami, výhled na horu Vitosha v pozadí. Skvělé místo na večerní posezení a večeři.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Vitosha+Boulevard+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEN 2 -->
+  <section id="den2" class="panel">
+    <div class="day-head">
+      <h2>Den 2 — Hory a kultura</h2>
+      <div class="progress-pill" id="d2-progress">0/5 navštíveno</div>
+    </div>
+    <div class="line d2">
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d2-1"></label>
+        <div class="stop-time">09:00</div>
+        <h3>Boyanský kostel<span class="tag">UNESCO</span></h3>
+        <p>Malý středověký kostelík se vzácnými freskami z 13. století, zapsaný na seznamu UNESCO. Vstup bývá časově omezený na krátké prohlídky — ověř aktuální otvírací dobu předem.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Boyana+Church+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d2-2"></label>
+        <div class="stop-time">10:30</div>
+        <h3>Národní historické muzeum<span class="tag">v bývalé rezidenci</span></h3>
+        <p>Rozsáhlá expozice od thráckého zlata po středověké poklady, sídlí v bývalé vládní rezidenci kousek od Boyanského kostela.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/National+History+Museum+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d2-3"></label>
+        <div class="stop-time">13:00</div>
+        <h3>Vitosha — lanovka na Aleko<span class="tag">výhled</span></h3>
+        <p>Hora Vitosha je doslova za rohem Sofie. Podle času a počasí buď lanovka/gondola na planinu Aleko, nebo kratší procházka na rozhlednu — panoramatický výhled na celé město.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Vitosha+Mountain+Aleko+cable+car" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d2-4"></label>
+        <div class="stop-time">17:00</div>
+        <h3>NDK a Jižní park<span class="tag">odpočinek</span></h3>
+        <p>Národní palác kultury (NDK) — velký kongresový/kulturní komplex s rozlehlým parkem před ním, oblíbené místo místních na procházku a odpočinek.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/National+Palace+of+Culture+NDK+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d2-5"></label>
+        <div class="stop-time">19:30</div>
+        <h3>Večeře s ochutnávkou rakije<span class="tag">tradiční kuchyně</span></h3>
+        <p>Zajdi na tradiční bulharskou večeři (viz záložka Jídlo) a dej si rakiji jako aperitiv se šopským salátem.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/traditional+Bulgarian+restaurant+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEN 3 -->
+  <section id="den3" class="panel">
+    <div class="day-head">
+      <h2>Den 3 — Poslední ráno (odlet)</h2>
+      <div class="progress-pill" id="d3-progress">0/4 navštíveno</div>
+    </div>
+    <div class="line d3">
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d3-1"></label>
+        <div class="stop-time">09:00</div>
+        <h3>Národní divadlo Ivana Vazova + Městský sad<span class="tag">krátká procházka</span></h3>
+        <p>Krásná secesní budova divadla s parkem před ní — ideální na rannní kafe a poslední fotky v centru.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Ivan+Vazov+National+Theatre+Sofia" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d3-2"></label>
+        <div class="stop-time">10:00</div>
+        <h3>Poslední suvenýry<span class="tag">Halite / Vitosha</span></h3>
+        <p>Dokup suvenýry — růžový olej, med, rakija na doma nebo keramiku z tržnice Halite.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/souvenir+shop+Sofia+center" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d3-3"></label>
+        <div class="stop-time">11:30</div>
+        <h3>Rychlý oběd<span class="tag">kebapche/gyros to-go</span></h3>
+        <p>Něco rychlého před odletem — grilovaná kebapche v housce nebo banitsa na cestu.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/street+food+Sofia+center" target="_blank">otevřít v mapách →</a>
+      </div>
+
+      <div class="stop">
+        <label class="check-wrap"><input type="checkbox" class="visit-check" data-id="d3-4"></label>
+        <div class="stop-time">13:00</div>
+        <h3>Přesun na letiště<span class="tag">metro linka M1</span></h3>
+        <p>Metro M1 jede přímo na letiště (terminál 2) — počítej s rezervou na bezpečnostní kontrolu. Lístek si kup přímo ve stanici.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Sofia+Airport+Metro+Station" target="_blank">otevřít v mapách →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CILE -->
+  <section id="cile" class="panel">
+    <div class="day-head">
+      <h2>Cíle výletu</h2>
+      <div class="progress-pill" id="g-progress">0/10 splněno</div>
+    </div>
+    <p style="font-size:.9rem;color:var(--muted);margin-top:0;">Malý bucket list napříč celým výletem — odškrtávej průběžně.</p>
+    <div class="goal-list">
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-1"></label> Ochutnat pravou banitsu se sýrem</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-2"></label> Dát si šopský salát a rakiji jako aperitiv</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-3"></label> Svézt se sofijským metrem</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-4"></label> Vidět Alexandra Nevského za ranního/večerního světla</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-5"></label> Vyjet lanovkou na Vitosha</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-6"></label> Naučit se pozdravit a poděkovat bulharsky</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-7"></label> Nenechat se zmást bulharským kýváním hlavou (ano/ne naopak)</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-8"></label> Koupit suvenýr na tržnici Halite</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-9"></label> Vyfotit výhled na město z Vitosha nebo NDK</div>
+      <div class="goal"><label class="check-wrap"><input type="checkbox" class="visit-check" data-id="g-10"></label> Zajít na místo mimo turistickou zónu (viz Jídlo)</div>
+    </div>
+  </section>
+
+  <!-- MHD -->
+  <section id="mhd" class="panel">
+    <h2>MHD v Sofii</h2>
+    <p style="font-size:.9rem;color:var(--muted);">Ceny jsou orientační — ověř aktuální tarify na místě (kiosky, automaty, aplikace dopravce).</p>
+    <div class="fare-grid">
+      <div class="fare-card">
+        <div class="price mono">~1,60 лв</div>
+        <div class="label">jednotlivá jízdenka (metro/bus/tram)</div>
+      </div>
+      <div class="fare-card">
+        <div class="price mono">~4 лв</div>
+        <div class="label">denní jízdenka (neomezené jízdy)</div>
+      </div>
+    </div>
+    <ol class="steps">
+      <li>Jízdenku kup v kiosku, automatu ve stanici metra nebo přímo u řidiče busu/tramvaje (drobné s sebou).</li>
+      <li>V metru jízdenku vlož do turniketu; v busu/tramvaji ji po nástupu orazítkuj v malém validátoru.</li>
+      <li>Metro je nejrychlejší a nejspolehlivější způsob dopravy — jezdí často a klimatizované.</li>
+      <li>Letiště je napojené přímo na linku metra M1 — není potřeba taxi.</li>
+      <li>Taxi objednávej přes aplikaci (např. místní ekvivalent) — vyhneš se předraženým "turistickým" cenám od auta na ulici.</li>
+    </ol>
+    <div class="metro-legend">
+      <div class="line-item"><span class="dot" style="background:#e2231a;"></span> M1 — hlavní linka, spojuje letiště se západem města</div>
+      <div class="line-item"><span class="dot" style="background:#0072ce;"></span> M2 — sever–jih přes centrum (Serdika)</div>
+      <div class="line-item"><span class="dot" style="background:#00a651;"></span> M3/M4 — novější větve, doplňkové trasy</div>
+    </div>
+    <div class="note-box">Centrum Sofie je docela kompaktní — mezi hlavními body z Dne 1 se dá klidně chodit pěšky, metro/bus se hodí hlavně na Boyanu, Vitoshu a letiště.</div>
+  </section>
+
+  <!-- JIDLO -->
+  <section id="jidlo" class="panel">
+    <h2>Jídlo a pití</h2>
+    <p style="font-size:.9rem;color:var(--muted);">Tipy na jídla i pár konkrétních podniků — na hlavní Vitosha třídě bývá o něco dráž, o ulici dál za rohem je stejně dobré jídlo levněji.</p>
+    <div class="food-grid">
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-1"></label>
+        <div><h3>Banitsa</h3><p>Listové těsto plněné sýrem (nebo špenátem, dýní). Klasická snídaně, prodává se skoro na každém rohu.</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-2"></label>
+        <div><h3>Šopský salát</h3><p>Rajčata, okurka, cibule, paprika a nastrouhaný sýr sirene navrch. Skoro povinný předkrm.</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-3"></label>
+        <div><h3>Kebapche / kyufte</h3><p>Grilované mleté maso — kebapche jako válček, kyufte jako placička. Podává se s přílohou a lyutenicí (paprikovou pomazánkou).</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-4"></label>
+        <div><h3>Tarator</h3><p>Studená polévka z jogurtu, okurky, česneku a kopru — osvěžení v letním horku.</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-5"></label>
+        <div><h3>Kavarma</h3><p>Dušené maso se zeleninou v hliněné misce, podává se vroucí — hutné jídlo na chladnější večer.</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-6"></label>
+        <div><h3>Šopská rakija</h3><p>Bulharská ovocná pálenka (hroznová nebo meruňková), typicky jako aperitiv se šopským salátem.</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-7"></label>
+        <div><h3>Hadjidraganov's Houses</h3><p>Tradiční restaurace v komplexu starých domů, živá folková hudba, velké porce — dobré na Den 2 večer.</p></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-8"></label>
+        <div><h3>Manastirska Magernitsa</h3><p>Klášterní kuchyně s obřím výběrem tradičních jídel z celého Bulharska, příjemná zahrada.</p></div>
+      </div>
+
+    </div>
+
+    <h2 style="margin-top:26px;">Mimo turistické pasti</h2>
+    <div class="note-box">Jak poznat turistickou past: jídelní lístek s fotkami ve 4 jazycích přímo na Vitosha, nikde uvnitř žádný místní, "doporučení" číšníka co stojí venku a láká kolemjdoucí. Stačí zajít o 2–3 ulice dál od hlavní třídy nebo do klidnější čtvrti jako Lozenec či Iztok.</div>
+    <div class="food-grid">
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-9"></label>
+        <div><h3>Divaka<span class="tag">grill, místní řetězec</span></h3><p>Oblíbený u místních grill/mehana s tradičním jídlem, poctivé porce za rozumné ceny. Pobočky mimo centrum turistů — např. u NDK nebo v Lozenci.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/Divaka+restaurant+Sofia" target="_blank">otevřít v mapách →</a></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-10"></label>
+        <div><h3>The Hummus Bar & Grill<span class="tag">rychlý oběd</span></h3><p>Neformální bistro s bulharsko-středomořskou kuchyní, oblíbené mezi místními na oběd, ne na turistické trase.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/The+Hummus+Bar+Sofia" target="_blank">otevřít v mapách →</a></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-11"></label>
+        <div><h3>Mehana ve čtvrti Lozenec<span class="tag">tip na čtvrť</span></h3><p>Rezidenční čtvrť jižně od centra plná malých rodinných mehan (tradičních hospůdek) bez turistických cen — stačí si vybrat tu s plným lokálem.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/mehana+Lozenets+Sofia" target="_blank">otevřít v mapách →</a></div>
+      </div>
+
+      <div class="food-card">
+        <label class="check-wrap-card"><input type="checkbox" class="visit-check-card" data-id="f-12"></label>
+        <div><h3>Okolí NDK a Jižního parku<span class="tag">tip na oblast</span></h3><p>Kolem parku je spousta kaváren a bister s cenami pro místní — dobrá alternativa k drahým podnikům přímo na Vitosha.</p>
+        <a class="maplink" href="https://www.google.com/maps/search/restaurants+near+NDK+Sofia" target="_blank">otevřít v mapách →</a></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FRAZE -->
+  <section id="fraze" class="panel">
+    <h2>Užitečné fráze</h2>
+    <div class="note-box">⚠️ Pozor — v Bulharsku je kývání hlavou obráceně: kývnutí nahoru-dolů často znamená <b>ne</b> a vrtění do stran znamená <b>ano</b>. Radši se spolehni na slovo, ne na gesto.</div>
+    <div class="phrase-grid">
+      <div class="phrase"><div class="cz">Ahoj / Dobrý den</div><div class="bg">Здравей<small>Zdravey</small></div></div>
+      <div class="phrase"><div class="cz">Děkuji</div><div class="bg">Благодаря<small>Blagodarya</small></div></div>
+      <div class="phrase"><div class="cz">Prosím</div><div class="bg">Моля<small>Molya</small></div></div>
+      <div class="phrase"><div class="cz">Ano / Ne</div><div class="bg">Да / Не<small>Da / Ne</small></div></div>
+      <div class="phrase"><div class="cz">Promiňte</div><div class="bg">Извинете<small>Izvinete</small></div></div>
+      <div class="phrase"><div class="cz">Kolik to stojí?</div><div class="bg">Колко струва?<small>Kolko struva?</small></div></div>
+      <div class="phrase"><div class="cz">Účet, prosím</div><div class="bg">Сметката, моля<small>Smetkata, molya</small></div></div>
+      <div class="phrase"><div class="cz">Mluvíte anglicky?</div><div class="bg">Говорите ли английски?<small>Govorite li angliyski?</small></div></div>
+      <div class="phrase"><div class="cz">Kde je...?</div><div class="bg">Къде е...?<small>Kade e...?</small></div></div>
+      <div class="phrase"><div class="cz">Na zdraví!</div><div class="bg">Наздраве!<small>Nazdrave!</small></div></div>
+      <div class="phrase"><div class="cz">Chutná to skvěle</div><div class="bg">Много е вкусно<small>Mnogo e vkusno</small></div></div>
+      <div class="phrase"><div class="cz">Jednu jízdenku, prosím</div><div class="bg">Един билет, моля<small>Edin bilet, molya</small></div></div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section id="mapa" class="panel">
+    <h2>Mapa</h2>
+    <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=Sofia,Bulgaria&output=embed"></iframe>
+    <p style="font-size:.85rem;color:var(--muted);">Přehledová mapa vyžaduje připojení k internetu. Odkazy níže otevřou konkrétní místa přímo v Google Maps aplikaci.</p>
+    <div class="map-list">
+      <a href="https://www.google.com/maps/search/Alexander+Nevsky+Cathedral+Sofia" target="_blank">Katedrála Alexandra Nevského</a>
+      <a href="https://www.google.com/maps/search/Boyana+Church+Sofia" target="_blank">Boyanský kostel</a>
+      <a href="https://www.google.com/maps/search/Vitosha+Mountain+Aleko+cable+car" target="_blank">Vitosha — lanovka Aleko</a>
+      <a href="https://www.google.com/maps/search/Vitosha+Boulevard+Sofia" target="_blank">Bulvár Vitosha</a>
+      <a href="https://www.google.com/maps/search/Central+Sofia+Market+Hall" target="_blank">Halite — centrální tržnice</a>
+      <a href="https://www.google.com/maps/search/National+Palace+of+Culture+NDK+Sofia" target="_blank">NDK a Jižní park</a>
+      <a href="https://www.google.com/maps/search/Sofia+Airport+Metro+Station" target="_blank">Letiště — stanice metra</a>
+    </div>
+    <h3 style="margin-top:20px;">Jídlo mimo turistické pasti</h3>
+    <div class="map-list">
+      <a href="https://www.google.com/maps/search/Divaka+restaurant+Sofia" target="_blank">Divaka</a>
+      <a href="https://www.google.com/maps/search/The+Hummus+Bar+Sofia" target="_blank">The Hummus Bar & Grill</a>
+      <a href="https://www.google.com/maps/search/mehana+Lozenets+Sofia" target="_blank">Mehany v Lozenci</a>
+      <a href="https://www.google.com/maps/search/restaurants+near+NDK+Sofia" target="_blank">Restaurace u NDK</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <button id="reset-btn">vymazat odškrtnuté</button>
+</footer>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    installBtn.hidden = true;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  });
+  window.addEventListener("appinstalled", () => {
+    installBtn.hidden = true;
+  });
+
+  const STORE_KEY = 'sofia-visited-v1';
+
+  function loadVisited(){
+    try{
+      return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    }catch(e){
+      return {};
+    }
+  }
+  function saveVisited(state){
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
+
+  let visited = loadVisited();
+
+  function applyVisitedToInputs(){
+    document.querySelectorAll('input[data-id]').forEach(input => {
+      input.checked = !!visited[input.dataset.id];
+    });
+  }
+
+  function updateProgress(prefix, panelSelector, pillId){
+    const inputs = document.querySelectorAll(panelSelector + ' input[data-id]');
+    const total = inputs.length;
+    let done = 0;
+    inputs.forEach(i => { if (i.checked) done++; });
+    const pill = document.getElementById(pillId);
+    if (pill){
+      const word = prefix === 'g' ? 'splněno' : 'navštíveno';
+      pill.textContent = done + '/' + total + ' ' + word;
+    }
+  }
+
+  function updateAllProgress(){
+    updateProgress('d1', '#den1', 'd1-progress');
+    updateProgress('d2', '#den2', 'd2-progress');
+    updateProgress('d3', '#den3', 'd3-progress');
+    updateProgress('g', '#cile', 'g-progress');
+  }
+
+  document.addEventListener('change', function(e){
+    if (e.target.matches('input[data-id]')){
+      visited[e.target.dataset.id] = e.target.checked;
+      saveVisited(visited);
+      updateAllProgress();
+    }
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', function(){
+    visited = {};
+    saveVisited(visited);
+    applyVisitedToInputs();
+    updateAllProgress();
+  });
+
+  document.querySelectorAll('#tabs button').forEach(btn => {
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  function updateNavHeight(){
+    const nav = document.getElementById('tabs');
+    document.documentElement.style.setProperty('--nav-h', nav.getBoundingClientRect().height + 'px');
+  }
+  window.addEventListener('resize', updateNavHeight);
+
+  applyVisitedToInputs();
+  updateAllProgress();
+  updateNavHeight();
+</script>
+
+</body>
+</html>
